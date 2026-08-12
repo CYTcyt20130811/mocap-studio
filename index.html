@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoCap Studio - 实时动作捕捉 & 3D 模型驱动</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 左侧：3D 视口 -->
+  <div id="viewport">
+    <div id="status-bar">
+      <span id="fps">FPS: --</span>
+      <span id="track-status">● 等待摄像头</span>
+    </div>
+    <div id="model-info">
+      <span id="model-name">未加载模型</span>
+      <span id="bone-count"></span>
+    </div>
+    <!-- 简易操作提示 -->
+    <div id="controls-hint">
+      🖱 鼠标拖拽旋转 | 滚轮缩放 | 右键平移
+    </div>
+  </div>
+
+  <!-- 右侧：控制面板 -->
+  <div id="panel">
+    <div class="panel-header">
+      <h1>MoCap Studio</h1>
+      <p>实时动作捕捉 · 多格式模型支持</p>
+    </div>
+
+    <!-- 摄像头 -->
+    <section class="section">
+      <h2>📷 摄像头</h2>
+      <div id="camera-preview-wrap">
+        <video id="video" autoplay playsinline></video>
+        <canvas id="pose-overlay"></canvas>
+      </div>
+      <div class="btn-row">
+        <button id="btn-start-cam" class="btn primary">开启摄像头</button>
+        <button id="btn-stop-cam" class="btn">停止</button>
+      </div>
+      <label class="device-select">
+        摄像头设备：
+        <select id="camera-select"></select>
+      </label>
+    </section>
+
+    <!-- 模型加载 -->
+    <section class="section">
+      <h2>🧩 模型</h2>
+      <div class="btn-row">
+        <button id="btn-load-file" class="btn primary">加载模型文件</button>
+        <button id="btn-load-sample" class="btn">加载示例模型</button>
+      </div>
+      <input type="file" id="file-input" accept=".glb,.gltf,.fbx,.obj,.stl,.dae,.ply,.3ds" hidden>
+      <p class="hint">支持格式：GLB / GLTF / FBX / OBJ / STL / DAE / PLY / 3DS</p>
+      <div id="model-list"></div>
+    </section>
+
+    <!-- 动作同步 -->
+    <section class="section">
+      <h2>🎮 动作同步</h2>
+      <div class="btn-row">
+        <button id="btn-start-tracking" class="btn primary">开始追踪</button>
+        <button id="btn-stop-tracking" class="btn">停止追踪</button>
+      </div>
+      <div class="toggle-row">
+        <label class="toggle">
+          <input type="checkbox" id="toggle-skeleton" checked>
+          <span>显示骨骼线</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-landmarks" checked>
+          <span>显示关键点</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-mirror" checked>
+          <span>镜像模式</span>
+        </label>
+      </div>
+      <div class="slider-row">
+        <label>平滑度：<span id="smooth-val">0.6</span></label>
+        <input type="range" id="smooth-slider" min="0" max="1" step="0.05" value="0.6">
+      </div>
+      <div class="slider-row">
+        <label>动作幅度：<span id="scale-val">1.0</span></label>
+        <input type="range" id="scale-slider" min="0.3" max="2.5" step="0.05" value="1.0">
+      </div>
+    </section>
+
+    <!-- 日志 -->
+    <section class="section">
+      <h2>📋 日志</h2>
+      <div id="log"></div>
+    </section>
+  </div>
+
+  <!-- Three.js 及相关库 -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- MediaPipe Pose -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"></script>
+
+  <!-- 应用脚本 -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
